@@ -386,6 +386,8 @@ fi
 
 if [[ "$OSTYPE" == darwin* ]]; then
     [[ -d /usr/local/opt/groovy/libexec ]] && export GROOVY_HOME=/usr/local/opt/groovy/libexec
+    # Homebrew curl (OpenSSL 3.5) negotiates post-quantum TLS; Apple's LibreSSL curl does not.
+    prepend_path /opt/homebrew/opt/curl/bin
     prepend_path /usr/local/opt/mysql-client@5.7/bin
     prepend_path /usr/local/opt/postgresql@9.6/bin
     prepend_path /opt/homebrew/opt/php@8.3/bin
