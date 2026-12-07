@@ -3,12 +3,13 @@
 Managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
 ```text
-claude   shared Claude Code settings, hooks, and sound effects
-codex    shared Codex configuration and personal skills
-git      global git configuration
-ghostty  Ghostty terminal settings
-pi       shared Pi agent extensions, skills, and theme
-zsh      shared Zsh configuration, theme, and plugin list
+claude     shared Claude Code settings, hooks, and sound effects
+codex      shared Codex configuration and personal skills
+git        global git configuration
+ghostty    Ghostty terminal settings
+pi         shared Pi agent extensions, skills, and theme
+ssh-macos  post-quantum SSH key exchange defaults (macOS only)
+zsh        shared Zsh configuration, theme, and plugin list
 ```
 
 ## Support Targets
@@ -48,7 +49,7 @@ The shared shell config is intentionally portable. Machine-specific paths, secre
 Install [Homebrew](https://brew.sh/) first, then:
 
 ```bash
-brew install stow antidote git zsh fzf lsd gnupg pinentry-mac keychain
+brew install stow antidote git zsh curl fzf lsd gnupg pinentry-mac keychain
 brew install --cask font-hack-nerd-font
 ```
 
@@ -106,6 +107,39 @@ For a workstation with Ghostty installed:
 ```bash
 stow zsh git codex claude ghostty pi
 ```
+
+On macOS, also stow `ssh-macos` (see [Post-quantum defaults](#post-quantum-defaults-macos)).
+
+### Post-quantum defaults (macOS)
+
+Apple's `ssh` prefers `ecdh-sha2-nistp256` and `/usr/bin/curl` uses LibreSSL, so
+both negotiate classical key exchange even with servers that support ML-KEM.
+
+- `zsh` puts Homebrew's `curl` (OpenSSL 3.5, `X25519MLKEM768`) ahead of
+  `/usr/bin/curl` when it is installed.
+- `ssh-macos` ships `~/.ssh/config.d/pq-kex.conf`, which moves
+  `mlkem768x25519-sha256` and `sntrup761x25519-sha512` to the front of
+  `KexAlgorithms`. `~/.ssh/config` stays local and untracked; include the
+  snippet from its very first line, before any `Host` block:
+
+```bash
+mkdir -p ~/.ssh/config.d   # so Stow links the file, not the whole directory
+stow ssh-macos
+printf 'Include ~/.ssh/config.d/*.conf\n\n' | cat - ~/.ssh/config > ~/.ssh/config.new \
+  && mv ~/.ssh/config.new ~/.ssh/config && chmod 600 ~/.ssh/config
+ssh -v -T git@github.com 2>&1 | grep 'kex: algorithm'   # expect mlkem768x25519-sha256
+```
+
+Do not stow `ssh-macos` on Linux: OpenSSH before 9.9 (Ubuntu 24.04, Debian
+bookworm) rejects the `mlkem768x25519-sha256` name and refuses to run. Linux
+OpenSSH 9.0+ already prefers post-quantum key exchange by default.
+
+This covers key exchange only. Post-quantum login keys (see
+[Post-quantum SSH key warning](#post-quantum-ssh-key-warning)) need OpenSSH
+10.6 on both ends. Apple's `ssh` (10.5 at the time of writing) can't create or
+use them, so on macOS the warning stays until you use Homebrew's `openssh`.
+Homebrew's `ssh-add` has no `--apple-use-keychain`, so keep Apple's on `PATH`
+if you rely on the Keychain.
 
 ### Enable the pre-push hook
 
