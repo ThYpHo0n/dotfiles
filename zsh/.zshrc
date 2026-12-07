@@ -216,6 +216,52 @@ load_default_ssh_identity() {
     fi
 }
 
+# Print "name (type)" for each key in ~/.ssh that is not post-quantum safe.
+# Only hybrid ML-DSA keys (ssh-mldsa44-ed25519, OpenSSH 10.6+) pass. A private
+# key is judged by its .pub when one exists. Names listed in SSH_PQ_ALLOW_KEYS
+# (file names in ~/.ssh, space-separated) are skipped.
+non_pq_ssh_keys() {
+    local ssh_dir="${1:-$HOME/.ssh}"
+    local -a allowed=(${=SSH_PQ_ALLOW_KEYS:-})
+    local file name key_type first rest
+
+    for file in "$ssh_dir"/*(N.); do
+        name="${file:t}"
+        key_type=""
+        if [[ "$name" == *.pub ]]; then
+            read -r key_type rest < "$file" || [[ -n "$key_type" ]] || continue
+            [[ "$key_type" == (ssh-|ecdsa-|sk-)* ]] || continue
+            name="${name%.pub}"
+        else
+            first=""
+            read -r first < "$file" || [[ -n "$first" ]] || continue
+            [[ "$first" == "-----BEGIN "*"PRIVATE KEY-----" ]] || continue
+            [[ -f "$file.pub" ]] && continue
+            # Reads the type from the unencrypted header; no passphrase needed.
+            key_type="$(ssh-keygen -lf "$file" </dev/null 2>/dev/null)"
+            key_type="${${key_type##*\(}%\)}"
+            : "${key_type:=unknown}"
+        fi
+
+        [[ "${key_type:l}" == *mldsa* ]] && continue
+        (( ${allowed[(Ie)$name]} )) && continue
+        print -r -- "$name ($key_type)"
+    done
+}
+
+warn_non_pq_ssh_keys() {
+    local -a keys=("${(@f)$(non_pq_ssh_keys)}")
+    keys=(${keys:#})
+    (( ${#keys} )) || return 0
+
+    {
+        print -P "%F{yellow}warning:%f these SSH keys in ~/.ssh are not post-quantum safe:"
+        printf '  %s\n' "${keys[@]}"
+        print "  Replace them with: ssh-keygen -t mldsa44-ed25519 (needs OpenSSH 10.6+)"
+        print "  To keep one on purpose, add its file name to SSH_PQ_ALLOW_KEYS in ~/.zshrc.local"
+    } >&2
+}
+
 setup_shared_agents() {
     local short_host="${SHORT_HOST:-${(%):-%m}}"
     local ssh_env_cache="$HOME/.ssh/environment-$short_host"
@@ -420,3 +466,6 @@ source_if_exists "$HOME/.bun/_bun"
 [[ -t 1 ]] && export GPG_TTY="$(tty)"
 
 source_if_exists "$HOME/.zshrc.local"
+
+# After .zshrc.local, so its SSH_PQ_ALLOW_KEYS applies.
+[[ -o interactive ]] && warn_non_pq_ssh_keys

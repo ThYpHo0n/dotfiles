@@ -310,6 +310,37 @@ Examples that belong in the local override instead of the shared tracked config:
 - homelab-specific kubeconfig paths
 - machine-specific `gpg-agent` SSH socket integration
 
+### Post-quantum SSH key warning
+
+Interactive shells warn about every SSH key in `~/.ssh` that is not post-quantum
+safe. Only hybrid ML-DSA keys pass, so far `ssh-mldsa44-ed25519` from OpenSSH
+10.6. Ed25519, ECDSA, RSA and FIDO (`sk-`) keys are all listed. A private key is
+judged by its `.pub` when one exists. Otherwise the type is read from its
+unencrypted header, so no passphrase is asked for.
+
+```text
+warning: these SSH keys in ~/.ssh are not post-quantum safe:
+  id_ed25519 (ssh-ed25519)
+  Replace them with: ssh-keygen -t mldsa44-ed25519 (needs OpenSSH 10.6+)
+  To keep one on purpose, add its file name to SSH_PQ_ALLOW_KEYS in ~/.zshrc.local
+```
+
+Some classical keys are still needed. GitHub, for example, accepts no ML-DSA
+keys yet. List those in `~/.zshrc.local`:
+
+```bash
+SSH_PQ_ALLOW_KEYS="id_ed25519_github"
+```
+
+To use the hybrid key with servers that support it, list it first in
+`~/.ssh/config` and keep a classical key as the fallback for older servers:
+
+```text
+Host *
+    IdentityFile ~/.ssh/id_mldsa44_ed25519
+    IdentityFile ~/.ssh/id_ed25519
+```
+
 ## Notes for macOS
 
 - The shared `zsh/.zshrc` auto-loads SSH passphrases from the macOS Keychain into the launchd-managed agent on shell startup.
