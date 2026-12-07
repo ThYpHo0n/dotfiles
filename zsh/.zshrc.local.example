@@ -29,6 +29,10 @@
 # alias cx='codex --yolo -c model_reasoning_effort="high"'
 # alias cxx='codex --yolo -c model_reasoning_effort="xhigh"'
 
+# SSH keys to keep out of the post-quantum warning, as file names in ~/.ssh.
+# For example a GitHub key: GitHub accepts no ML-DSA keys yet.
+# SSH_PQ_ALLOW_KEYS="id_ed25519_github"
+
 # Example host-specific environment
 # export KUBECONFIG="$HOME/.kube/configs/homelab.yaml"
 # export ANSIBLE_VAULT_PASSWORD_FILE="$HOME/.vault_pass.txt"
