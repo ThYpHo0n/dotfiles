@@ -471,3 +471,10 @@ source_if_exists "$HOME/.zshrc.local"
 
 # After .zshrc.local, so its SSH_PQ_ALLOW_KEYS applies.
 [[ -o interactive ]] && warn_non_pq_ssh_keys
+
+# Coding agents write bash. In zsh an unmatched glob (`grep --include=*.ts`)
+# aborts the whole command, and `$cmd args` is not split into words. Last, so
+# nothing sourced above runs with these options.
+if [[ -n "$CLAUDECODE" ]]; then
+    setopt no_nomatch sh_word_split
+fi
