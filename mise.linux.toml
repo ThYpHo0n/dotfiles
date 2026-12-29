@@ -1,0 +1,15 @@
+[bootstrap.packages]
+"apt:git" = "latest"
+"apt:zsh" = "latest"
+"apt:curl" = "latest"
+"apt:fzf" = "latest"
+"apt:keychain" = "latest"
+"apt:gnupg" = "latest"
+"apt:jq" = "latest"
+"apt:python3" = "latest"
+# Required by the Node LTS binary on a minimal Debian installation.
+"apt:libatomic1" = "latest"
+"apt:lsd" = { env = "workstation" }
+
+[bootstrap.repos]
+"~/.antidote" = { url = "https://github.com/mattmc3/antidote.git", depth = 1 }

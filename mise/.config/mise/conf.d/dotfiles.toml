@@ -1,0 +1,3 @@
+# User-level fallback for the Claude HUD and Pi. config.toml and projects win.
+[tools]
+node = "lts"

@@ -1,0 +1,2 @@
+# Load mise.macos.toml or mise.linux.toml on the matching host.
+auto_env = true

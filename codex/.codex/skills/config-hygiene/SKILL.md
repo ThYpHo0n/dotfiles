@@ -5,7 +5,7 @@ disable-model-invocation: true
 
 # Config Hygiene
 
-Installers append to whatever rc file they find. In a stow'd repo that file is
+Installers append to whatever rc file they find. With linked dotfiles that file is
 the shared one, so `~/.rd/bin` PATH lines, `[user]` identity, and
 `### MANAGED BY …` blocks land in config that every machine pulls. Call the
 accumulation **sediment**: it settles at the bottom of a file, it arrives

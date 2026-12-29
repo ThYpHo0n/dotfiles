@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Report machine-local sediment in tracked (shared) config.
 #
-# Installers append to whatever rc file they find. In a stow'd dotfiles repo
+# Installers append to whatever rc file they find. With linked dotfiles
 # that file is the shared one, so machine-local PATHs and identity end up
 # committed and break every other machine. This is the source of truth for
 # what counts as sediment; the config-hygiene skill does the moving.

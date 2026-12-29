@@ -1,10 +1,10 @@
-# Claude Code runtime state (~/.claude is stowed from claude/) — only curated config is tracked
+# Claude Code runtime state from older directory links — only curated config is tracked
 claude/.claude/*
 !claude/.claude/hooks/
 !claude/.claude/settings.json
 !claude/.claude/settings.local.json.example
 
-# Codex runtime state (~/.codex is stowed from codex/) — auth.json holds credentials, never commit
+# Codex runtime state from older directory links — never commit auth.json
 codex/.codex/*
 !codex/.codex/AGENTS.md
 !codex/.codex/hooks.json
