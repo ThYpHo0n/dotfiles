@@ -32,6 +32,10 @@ manifest = "git"
 [dotfile_groups.codex]
 manifest = "git"
 
+# Codex integrations add their own handlers to this file.
+[dotfile_groups.codex.entries]
+"~/.codex/hooks.json/shared" = { merge = "missing", permissions = "0600" }
+
 [dotfile_groups.pi]
 manifest = "git"
 

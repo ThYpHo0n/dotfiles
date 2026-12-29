@@ -105,8 +105,11 @@ outside the repo, and without it the check is off. Run
 
 The tracked Codex package lives at [`codex/.codex/skills`](codex/.codex/skills).
 Setup links the tracked personal skills into `~/.codex/skills` alongside
-the skills installed by the skill manager. Credentials stay in the local
-Codex home.
+the skills installed by the skill manager. Credentials stay local.
+Mise seeds missing events in `~/.codex/hooks.json`. Existing lists of handlers
+stay intact, including any added by other integrations. If you already have
+a `PreToolUse` list, compare it with the [shared hooks](codex/.codex/hooks.json)
+to pick up changes.
 
 Add each skill as its own directory containing `SKILL.md`:
 

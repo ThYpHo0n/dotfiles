@@ -42,8 +42,13 @@ if [[ "$OSTYPE" == darwin* ]]; then
 fi
 setup
 [[ "$(git config --local core.hooksPath)" == .githooks ]]
+[[ ! -L "$HOME/.codex/hooks.json" ]]
+cmp codex/.codex/hooks.json "$HOME/.codex/hooks.json"
+jq '.hooks.PreToolUse += [{"matcher": "local", "hooks": []}]' codex/.codex/hooks.json > "$HOME/expected.json"
+cp "$HOME/expected.json" "$HOME/.codex/hooks.json"
 git config --local core.hooksPath custom
 setup
+cmp "$HOME/expected.json" "$HOME/.codex/hooks.json"
 [[ "$(git config --local core.hooksPath)" == custom ]]
 [[ ! -L "$HOME/.claude" && ! -L "$HOME/.pi/agent" && ! -L "$HOME/.codex" ]]
 [[ "$(cat "$HOME/.claude/hooks/local")" == local ]]
@@ -70,7 +75,7 @@ while IFS= read -r -d '' file; do
         echo "Wrong or missing link for $file" >&2
         exit 1
     }
-done < <(git ls-files -z -- "${groups[@]}")
+done < <(git ls-files -z -- "${groups[@]}" ':!codex/.codex/hooks.json')
 
 # A conflicting file or link belongs to the user.
 rm "$HOME/.zshrc"
