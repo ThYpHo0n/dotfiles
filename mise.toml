@@ -1,0 +1,79 @@
+# First release that defaults each dotfile group's root to its name.
+min_version = "2026.11.12"
+
+[settings]
+# Bootstrap installs the OS libraries before Node. A preview or a links-only
+# run must not eagerly install tools from the user's global config.
+task.run_auto_install = false
+
+[tasks.setup]
+description = "Provision this machine (pass --dry-run to preview or --only dotfiles to link only)"
+raw = true
+# Our theme makes the Oh My Zsh checkout dirty after the first run.
+run = '"{{ mise_bin }}" bootstrap --skip-dirty'
+
+[bootstrap.repos]
+"~/.oh-my-zsh" = { url = "https://github.com/ohmyzsh/ohmyzsh.git" }
+
+[settings.dotfiles]
+root = "{{ config_root }}"
+relative_symlinks = true
+
+# Only deploy tracked files. Agent homes also hold credentials and local plugins.
+[dotfile_groups.git]
+manifest = "git"
+
+[dotfile_groups.zsh]
+manifest = "git"
+
+[dotfile_groups.claude]
+manifest = "git"
+
+[dotfile_groups.codex]
+manifest = "git"
+
+[dotfile_groups.pi]
+manifest = "git"
+
+[dotfile_groups.mise]
+manifest = "git"
+
+[dotfiles]
+"~/.local/bin/ccw" = "bin/ccw"
+# The example's model needs a private server. Seed just the portable theme.
+"~/.pi/agent/settings.json" = { content = '{"theme":"github-dark-default"}', create_if_missing = true }
+
+[bootstrap.hooks]
+pre-dotfiles = 'python3 "{{ config_root }}/bin/prepare-dotfiles.py" "{{ mise_bin }}"'
+post-dotfiles = '''
+if ! git config --get core.hooksPath >/dev/null; then
+    git config --local core.hooksPath .githooks
+fi
+'''
+
+[tasks.bootstrap]
+description = "Install the locked Pi packages and expose them to the extension loader"
+dir = "pi/.pi/agent"
+tools.node = "lts"
+run = '''
+set -eu
+git ls-files -- package-lock.json 'extensions/*/package-lock.json' | while IFS= read -r lock; do
+    dir=$(dirname "$lock")
+    installed="$dir/node_modules/.package-lock.json"
+    if [ ! -f "$installed" ] || [ "$lock" -nt "$installed" ] || [ "$dir/package.json" -nt "$installed" ]; then
+        npm ci --prefix "$dir"
+    fi
+
+    # Pi resolves imports from the home links. Node's tests use the real paths.
+    modules="$HOME/.pi/agent/$dir/node_modules"
+    if [ ! -e "$modules" ] && [ ! -L "$modules" ]; then
+        ln -s "$PWD/$dir/node_modules" "$modules"
+    fi
+done
+'''
+
+[tasks."pi:check"]
+description = "Run the local Pi checks without starting authenticated sessions"
+dir = "pi/.pi/agent"
+tools.node = "lts"
+run = ["npm run check", "npm run format:check", "npm test"]

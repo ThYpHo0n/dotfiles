@@ -125,7 +125,7 @@ check_dotfile_deps() {
 
     print "Required dependencies:"
     check_command_dep "git" || ((missing_required++))
-    check_command_dep "stow" || ((missing_required++))
+    check_command_dep "mise" || ((missing_required++))
     check_command_dep "zsh" || ((missing_required++))
     check_file_dep "oh-my-zsh" "$ZSH/oh-my-zsh.sh" || ((missing_required++))
     check_antidote_dep || ((missing_required++))
@@ -466,6 +466,10 @@ fi
 source_if_exists "$HOME/.bun/_bun"
 
 [[ -t 1 ]] && export GPG_TTY="$(tty)"
+
+if [[ -o interactive ]] && (( $+commands[mise] )); then
+    eval "$(mise activate zsh)"
+fi
 
 source_if_exists "$HOME/.zshrc.local"
 

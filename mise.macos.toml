@@ -1,0 +1,30 @@
+[bootstrap.hooks]
+# Use the existing Homebrew installation on both Intel and Apple Silicon.
+pre-packages = '''
+brew bundle --no-upgrade --file=- <<'BREWFILE'
+brew "antidote"
+brew "git"
+brew "zsh"
+brew "curl"
+brew "fzf"
+brew "lsd"
+brew "gnupg"
+brew "pinentry-mac"
+brew "keychain"
+brew "jq"
+brew "python"
+cask "font-hack-nerd-font"
+BREWFILE
+'''
+# Validate the snippet before enabling it on an older Apple SSH client.
+pre-dotfiles = 'ssh -TG -F "{{ config_root }}/ssh-macos/.ssh/config.d/pq-kex.conf" localhost >/dev/null'
+post-dotfiles = 'chmod 600 "$HOME/.ssh/config"'
+
+[dotfile_groups.ghostty]
+manifest = "git"
+
+[dotfile_groups.ssh-macos]
+manifest = "git"
+
+[dotfiles]
+"~/.ssh/config/pq" = { line = "Include ~/.ssh/config.d/*.conf", position = "prepend" }

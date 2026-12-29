@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Keep machine-local sediment out of shared config before it reaches the remote.
 #
-# Lives outside git/ on purpose: that directory is a Stow package, and a hook
+# Lives outside git/ on purpose: that directory is a mise dotfile group, and a hook
 # under it would install as ~/hooks/pre-push.
 #
-# Enable once per clone: git config --local core.hooksPath .githooks
+# Enabled by mise setup unless a hooks path already exists.
 set -uo pipefail
 
 # pre-push receives the destination remote as $1 (name) and $2 (URL).

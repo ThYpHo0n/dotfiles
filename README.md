@@ -1,114 +1,62 @@
 # Dotfiles
 
-Managed with [GNU Stow](https://www.gnu.org/software/stow/).
+## Setup
 
-```text
-claude     shared Claude Code settings, hooks, and sound effects
-codex      shared Codex configuration and personal skills
-git        global git configuration
-ghostty    Ghostty terminal settings
-pi         shared Pi agent extensions, skills, and theme
-ssh-macos  post-quantum SSH key exchange defaults (macOS only)
-zsh        shared Zsh configuration, theme, and plugin list
-```
+[mise](https://mise.jdx.dev/) manages the packages, shell dependencies and
+links in this checkout. Keep the clone where you want the links to point.
 
-## Support Targets
-
-- macOS workstation
-- Debian/Ubuntu workstation
-- Debian/Ubuntu headless/server environments such as a homelab box
-
-The shared shell config is intentionally portable. Machine-specific paths, secrets, cloud SDK installs, and personal aliases belong in local untracked override files.
-
-## Dependencies
-
-### Required on all machines
-
-- `git`
-- `stow`
-- `zsh`
-- `oh-my-zsh`
-- `antidote`
-
-### Optional
-
-- `claude` (Claude Code CLI)
-- `codex`
-- `pnpm`
-- `lsd` for the enhanced `ls` alias
-- `fzf`
-- `keychain` to bootstrap a local SSH/GPG agent when no agent is already present
-- `gpg`
-- `Hack Nerd Font` for the prompt and Ghostty font setup
-- `ghostty` for desktop/workstation machines
-
-## Install Packages
-
-### macOS
-
-Install [Homebrew](https://brew.sh/) first, then:
+Install Git and [mise](https://mise.jdx.dev/getting-started.html) first.
+The group layout needs mise 2026.11.12 or newer.
+On macOS, use [Homebrew](https://brew.sh/) and `brew install git mise`.
+On Debian or Ubuntu, put `mise` on your `PATH` and use an account with sudo
+access for missing apt packages.
 
 ```bash
-brew install stow antidote git zsh curl fzf lsd gnupg pinentry-mac keychain
-brew install --cask font-hack-nerd-font
-```
-
-Install `oh-my-zsh` separately if it is not already present.
-
-### Debian / Ubuntu
-
-For workstations:
-
-```bash
-sudo apt update
-sudo apt install -y git stow zsh curl fzf keychain gnupg
-```
-
-Install `antidote` in your home directory (run this as your normal user, without
-`sudo`):
-
-```bash
-git clone --depth=1 https://github.com/mattmc3/antidote.git "${ZDOTDIR:-$HOME}/.antidote"
-```
-
-The shared `zsh/.zshrc` sources this user-local installation automatically.
-`zsh-antidote` is an Arch/AUR package name and is not available from the
-standard package repositories on many Debian/Ubuntu releases.
-
-Install `oh-my-zsh` separately if it is not already present.
-
-Optional workstation packages:
-
-```bash
-sudo apt install -y lsd
-```
-
-Ghostty and Nerd Font setup are optional on Debian/Ubuntu and are not required for server usage.
-
-## Usage
-
-Clone the repo and use `stow` from the repository root:
-
-```bash
-git clone git@github.com:ThYpHo0n/dotfiles.git ~/dotfiles
+git clone https://github.com/ThYpHo0n/dotfiles.git ~/dotfiles
 cd ~/dotfiles
+mise trust
+mise setup
 ```
 
-### Recommended Stow Profiles
+Run as your normal user. Review the checkout before trusting it. Use
+`mise setup --dry-run` to preview a run. Open a new Zsh session afterward and
+run `deps` to check the required and optional tools.
 
-For a Debian/Ubuntu server or homelab host:
+| Machine | Command | Platform-specific setup |
+| --- | --- | --- |
+| macOS workstation | `mise setup` | Homebrew bundle, Hack Nerd Font, Ghostty config and [SSH defaults](#post-quantum-defaults-macos) |
+| Debian or Ubuntu server | `mise setup` | apt packages and a user-local Antidote checkout |
+| Debian or Ubuntu workstation | `mise -E workstation setup` | Server setup plus `lsd` and Ghostty config |
 
-```bash
-stow zsh git codex claude pi
-```
+Every profile installs Oh My Zsh, links the Git and Zsh config, theme, plugin
+list, Claude, Codex and Pi files, and puts `ccw` in `~/.local/bin`. Zsh activates
+mise before reading `~/.zshrc.local`. [The Node LTS default](mise/.config/mise/conf.d/dotfiles.toml)
+lives in a mise `conf.d` fragment so your own `config.toml` and project
+versions take precedence. Setup installs Pi's locked dependencies.
+Claude Code, Codex, pnpm and the Ghostty app are optional. Supply your own
+credentials, [Git identity and host overrides](#local-machine-overrides).
 
-For a workstation with Ghostty installed:
+### Updating and migrating from GNU Stow
 
-```bash
-stow zsh git codex claude ghostty pi
-```
+Pull changes in the original clone and run the same setup command again.
+Stow is no longer required. [mise.toml](mise.toml) maps the existing package
+directories to dotfile groups. Only Git-tracked files get deployed, with
+relative links for individual files so other plugins and local state can coexist.
 
-On macOS, also stow `ssh-macos` (see [Post-quantum defaults](#post-quantum-defaults-macos)).
+Existing Stow links to this checkout work in place. If Stow linked a whole
+directory, [the migration hook](bin/prepare-dotfiles.py) expands it and keeps
+any local files accessible through links to their old locations. Leave those
+files in place until you have moved the data out of the checkout.
+The preview skips hooks, so it can flag `~/.config` as a conflict if Stow
+linked it to this clone's `ghostty/.config`. Setup handles that link.
+Back up and reconcile conflicting files or links to other checkouts before retrying.
+
+On an already provisioned machine, `mise setup --only dotfiles` applies
+the links, local defaults and Git hook without installing packages or npm
+dependencies. This assumes Python 3 and Oh My Zsh are already installed.
+Use the same `-E workstation` flag on a Linux desktop.
+Run `mise dot status --missing` to check for drift. `mise dot unapply --group ghostty` removes
+the Ghostty links if you stop using that profile.
 
 ### Post-quantum defaults (macOS)
 
@@ -117,22 +65,17 @@ both negotiate classical key exchange even with servers that support ML-KEM.
 
 - `zsh` puts Homebrew's `curl` (OpenSSL 3.5, `X25519MLKEM768`) ahead of
   `/usr/bin/curl` when it is installed.
-- `ssh-macos` ships `~/.ssh/config.d/pq-kex.conf`, which moves
-  `mlkem768x25519-sha256` and `sntrup761x25519-sha512` to the front of
-  `KexAlgorithms`. `~/.ssh/config` stays local and untracked; include the
-  snippet from its very first line, before any `Host` block:
+- On macOS, setup links `~/.ssh/config.d/pq-kex.conf` and prepends
+  `Include ~/.ssh/config.d/*.conf` to `~/.ssh/config` if missing. The file
+  stays local. If you already have this line, keep it before any `Host`
+  or `Match` block so the snippet takes precedence.
 
 ```bash
-mkdir -p ~/.ssh/config.d   # so Stow links the file, not the whole directory
-stow ssh-macos
-printf 'Include ~/.ssh/config.d/*.conf\n\n' | cat - ~/.ssh/config > ~/.ssh/config.new \
-  && mv ~/.ssh/config.new ~/.ssh/config && chmod 600 ~/.ssh/config
-ssh -v -T git@github.com 2>&1 | grep 'kex: algorithm'   # expect mlkem768x25519-sha256
+ssh -G github.com | grep '^kexalgorithms '
 ```
 
-Do not stow `ssh-macos` on Linux: OpenSSH before 9.9 (Ubuntu 24.04, Debian
-bookworm) rejects the `mlkem768x25519-sha256` name and refuses to run. Linux
-OpenSSH 9.0+ already prefers post-quantum key exchange by default.
+Expect `mlkem768x25519-sha256` first. Linux skips the snippet because
+OpenSSH before 9.9 on Ubuntu 24.04 and Debian bookworm rejects the name.
 
 This covers key exchange only. Post-quantum login keys (see
 [Post-quantum SSH key warning](#post-quantum-ssh-key-warning)) need OpenSSH
@@ -141,15 +84,11 @@ use them, so on macOS the warning stays until you use Homebrew's `openssh`.
 Homebrew's `ssh-add` has no `--apple-use-keychain`, so keep Apple's on `PATH`
 if you rely on the Keychain.
 
-### Enable the pre-push hook
+### Pre-push hook
 
-Installers append machine-local lines to whatever rc file they find, which in a
-stow'd repo is the shared one. This hook keeps them out of the remote. Run once
-per clone:
-
-```bash
-git config --local core.hooksPath .githooks
-```
+Setup enables `.githooks` for this clone unless you already have a
+`core.hooksPath`. If you maintain your own hooks, call `.githooks/pre-push`
+from your pre-push hook to run the same checks.
 
 [`bin/check-shared-config-hygiene.sh`](bin/check-shared-config-hygiene.sh)
 scans the commits being pushed and reports findings as `file:line`; the
@@ -165,17 +104,9 @@ outside the repo, and without it the check is off. Run
 ## Codex Skills
 
 The tracked Codex package lives at [`codex/.codex/skills`](codex/.codex/skills).
-Stowing `codex` creates `~/.codex/skills`, which is the shared home for personal
-skills that should exist everywhere.
-
-If `~/.codex` does not exist yet on a machine, create it before running
-`stow codex` so Stow links `skills` inside the existing Codex home instead of
-turning the whole `~/.codex` path into a symlink:
-
-```bash
-mkdir -p ~/.codex
-stow codex
-```
+Setup links the tracked personal skills into `~/.codex/skills` alongside
+the skills installed by the skill manager. Credentials stay in the local
+Codex home.
 
 Add each skill as its own directory containing `SKILL.md`:
 
@@ -192,44 +123,25 @@ under dotfiles.
 
 ## Pi
 
-Stowing `pi` links `~/.pi/agent` to [`pi/.pi/agent`](pi/.pi/agent). The extensions
+Setup links the tracked files from [`pi/.pi/agent`](pi/.pi/agent) into
+`~/.pi/agent`. The extensions
 are adapted from [davis7dotsh/my-pi-setup](https://github.com/davis7dotsh/my-pi-setup):
 `github-dark-default` theme, a custom footer (`ui-customization` + `model-info` +
 `git-info`), background terminals, subagents, workflows, an ask-user tool, `fd`/`rg`
 search, summaries, and clipboard copy. Upstream revision: `73bf4d8`.
 
-Pi discovers extensions from `~/.pi/agent/extensions/` on startup, so nothing needs
-registering. Each extension carries its own dependencies, so install at the root
-**and** per extension:
+Pi discovers extensions from `~/.pi/agent/extensions/` on startup.
+Setup runs `npm ci` at the root and in each extension with a tracked lockfile.
+The checkout and the installed extensions share these dependencies.
+Run `mise pi:check` to typecheck, check formatting and run local tests.
+The separate `npm run test:live` in `pi/.pi/agent` starts authenticated
+Claude/Codex sessions and can incur model usage charges.
 
-```bash
-cd ~/.pi/agent
-npm ci
-for e in extensions/*/; do
-  if [ -f "$e/package-lock.json" ]; then npm ci --prefix "$e" || break; fi
-done
-npm run check && npm run format:check && npm test
-```
-
-Use Node.js 22.19 or newer. `npm test` runs local tests; `npm run test:live`
-starts authenticated Claude/Codex sessions and can incur model usage charges.
-
-Runtime state stays untracked: credentials, sessions, model caches, the `fd`/`rg`
-binaries under `bin/`, and every `node_modules`. `skills/` is the same
-content-addressed symlink farm as Codex, so only the two skills shipping with the
-extensions are tracked.
-
-`settings.json` mixes the theme with per-machine runtime keys, so it is untracked.
-On a new machine:
-
-```bash
-cp ~/.pi/agent/settings.json.example ~/.pi/agent/settings.json
-```
-
-The example sets the theme and defaults to the local `mtplx` provider, whose
-definition lives in the untracked `models.json` (see below). Drop the
-`defaultProvider`/`defaultModel` keys on a machine without that server, or pass
-`--provider`/`--model` per run.
+Credentials, sessions, downloaded binaries, model caches and `node_modules`
+stay untracked. On first setup, mise seeds `settings.json` with the shared
+theme and leaves existing settings alone. See
+[`settings.json.example`](pi/.pi/agent/settings.json.example) if you also
+run the local `mtplx` provider.
 
 `models.json` holds provider definitions and is untracked, because it mixes
 endpoints and credentials with machine-local availability. A local
@@ -242,21 +154,8 @@ OpenAI-compatible server is configured there as:
 ## Claude Code Settings
 
 The tracked Claude package lives at [`claude/.claude/`](claude/.claude/).
-Stowing `claude` creates `~/.claude/settings.json` and symlinks for each hook
-script inside `~/.claude/hooks/`.
-
-If `~/.claude` does not exist yet on a machine, create it before running
-`stow claude` so Stow links individual items inside the existing Claude home
-instead of turning the whole `~/.claude` path into a symlink:
-
-```bash
-mkdir -p ~/.claude ~/.claude/hooks
-stow claude
-```
-
-Creating `~/.claude/hooks` before stowing ensures per-file symlinks so that
-plugin-managed files (like skill hooks) and local-only files (like sound
-effects) can coexist in the same directory without touching the dotfiles repo.
+Setup links `~/.claude/settings.json`, the shared instructions, agents and
+individual hooks. Other files in `~/.claude/hooks` stay local.
 
 The shared settings assume `node` is on `PATH` (for the HUD status line).
 Sound effect hooks and audio files are not tracked and should be configured
@@ -283,7 +182,7 @@ fires. The standing instructions the hooks enforce live in
 This repo is public and serves work, private and homelab machines alike, so
 the tracked Claude config is generic: it names no employer, no internal tool
 and no harness. Everything tied to one setup lives in untracked files that
-the stowed `.gitignore` already leaves out of the repo:
+the package’s `.gitignore` keeps out of the repo.
 
 | Overlay | Location | Loaded by |
 | --- | --- | --- |
@@ -299,7 +198,7 @@ only documents the slots.
 Claude Code deep-merges `~/.claude/settings.local.json` over `settings.json`.
 
 ```bash
-cp ~/dotfiles/claude/.claude/settings.local.json.example ~/.claude/settings.local.json
+cp -i ~/.claude/settings.local.json.example ~/.claude/settings.local.json
 ```
 
 Use `settings.local.json` for:
@@ -315,7 +214,7 @@ Use `settings.local.json` for:
 The shared git config in [`git/.gitconfig`](git/.gitconfig) includes `~/.gitconfig.local`.
 
 ```bash
-cp ~/dotfiles/git/.gitconfig.local.example ~/.gitconfig.local
+cp -i ~/.gitconfig.local.example ~/.gitconfig.local
 ```
 
 Then edit `~/.gitconfig.local` with your name, email, signing key, and any machine-specific Git tooling.
@@ -325,7 +224,7 @@ Then edit `~/.gitconfig.local` with your name, email, signing key, and any machi
 The shared Zsh config sources `~/.zshrc.local` if it exists.
 
 ```bash
-cp ~/dotfiles/zsh/.zshrc.local.example ~/.zshrc.local
+cp -i ~/.zshrc.local.example ~/.zshrc.local
 ```
 
 Use `~/.zshrc.local` for:
@@ -387,7 +286,7 @@ Host *
 - In SSH sessions with agent forwarding, the shared shell preserves the forwarded `SSH_AUTH_SOCK` instead of replacing it with a server-local agent, even if the socket probe fails during shell startup.
 - When no agent is already available, the shared shell bootstraps a local agent with `keychain` if installed, otherwise falls back to `ssh-agent`.
 - If `lsd` is not installed, the shell falls back to the platform `ls`.
-- If `ghostty` is not installed, skip `stow ghostty`.
+- The default Linux setup leaves Ghostty alone.
 - If you want one machine to use `gpg-agent` as its SSH agent, keep that override in `~/.zshrc.local` on that machine.
 - If you SSH from Ghostty into a remote host, the `xterm-ghostty` terminfo may be missing. The shell auto-falls back to `xterm-256color`. To enable full features, run this from your local machine: `infocmp -x xterm-ghostty | ssh <host> tic -x -`
 - WSL-specific behavior stays isolated to WSL and does not affect normal Debian/Ubuntu hosts.
