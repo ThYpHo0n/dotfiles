@@ -27,6 +27,7 @@ run `deps` to check the required and optional tools.
 | macOS workstation | `mise setup` | Homebrew bundle, Hack Nerd Font, Ghostty config and [SSH defaults](#post-quantum-defaults-macos) |
 | Debian or Ubuntu server | `mise setup` | apt packages and a user-local Antidote checkout |
 | Debian or Ubuntu workstation | `mise -E workstation setup` | Server setup plus `lsd` and Ghostty config |
+| Any work machine | `mise setup` after [marking it](#skill-defaults-on-work-machines) | Adds the work skill defaults |
 
 Every profile installs Oh My Zsh, links the Git and Zsh config, theme, plugin
 list, Claude, Codex and Pi files, and puts `ccw` in `~/.local/bin`. Zsh activates
@@ -195,6 +196,28 @@ the package’s `.gitignore` keeps out of the repo.
 
 Keep the overlays in a private repo or in your employer's tooling; this repo
 only documents the slots.
+
+### Skill defaults on work machines
+
+Skills stay as their upstream publishes them, installed by a skill manager.
+[`work/skill-defaults/SKILL.md`](work/skill-defaults/SKILL.md) holds what differs on work
+machines, such as the models `council` runs. It names no employer, so it can be
+tracked here. Mark a machine once, in `~/.config/mise/miserc.local.toml`:
+
+```toml
+env = ["work"]
+```
+
+On a Linux workstation use `["workstation", "work"]` and drop the `-E` flag,
+which would replace this list. `mise setup` then links the file into
+`~/.claude/rules/` for Claude Code and `~/.agents/skills/` for Codex. The Codex
+link works even where a host sets its own `CODEX_HOME`. Other machines get
+neither link and keep the skills' own defaults.
+
+To change a model, edit that file and push. The links point into the checkout,
+so a `git pull` on each machine is enough. To override another skill, add a
+section named after it and name the skill in the file's `description`, which is
+what makes Codex open it.
 
 ### Claude machine-specific overrides
 
