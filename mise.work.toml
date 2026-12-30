@@ -1,6 +1,8 @@
 # One file, two loaders: Claude Code always loads its rules directory, Codex
 # finds skills in ~/.agents/skills wherever CODEX_HOME points. Link the skill
 # as a directory, the form Codex documents for symlinked skills.
+# Name it <skill>-defaults: with many skills installed, Codex drops the
+# descriptions from its list, and the name is all that ties the two together.
 [dotfiles]
-"~/.claude/rules/skill-defaults.md" = "work/skill-defaults/SKILL.md"
-"~/.agents/skills/skill-defaults" = "work/skill-defaults"
+"~/.claude/rules/council-defaults.md" = "work/council-defaults/SKILL.md"
+"~/.agents/skills/council-defaults" = "work/council-defaults"

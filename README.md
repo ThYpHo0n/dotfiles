@@ -200,9 +200,9 @@ only documents the slots.
 ### Skill defaults on work machines
 
 Skills stay as their upstream publishes them, installed by a skill manager.
-[`work/skill-defaults/SKILL.md`](work/skill-defaults/SKILL.md) holds what differs on work
-machines, such as the models `council` runs. It names no employer, so it can be
-tracked here. Mark a machine once, in `~/.config/mise/miserc.local.toml`:
+What differs on work machines lives in `work/<skill>-defaults/SKILL.md`, such as
+[the models `council` runs](work/council-defaults/SKILL.md). It names no employer,
+so it can be tracked here. Mark a machine once, in `~/.config/mise/miserc.local.toml`:
 
 ```toml
 env = ["work"]
@@ -215,9 +215,10 @@ link works even where a host sets its own `CODEX_HOME`. Other machines get
 neither link and keep the skills' own defaults.
 
 To change a model, edit that file and push. The links point into the checkout,
-so a `git pull` on each machine is enough. To override another skill, add a
-section named after it and name the skill in the file's `description`, which is
-what makes Codex open it.
+so a `git pull` on each machine is enough. To override another skill, add
+`work/<skill>-defaults/SKILL.md` and its two links in [`mise.work.toml`](mise.work.toml),
+then run `mise setup`. Keep that name: Codex drops skill descriptions when many
+skills are installed, so the name is what makes it open the file.
 
 ### Claude machine-specific overrides
 
