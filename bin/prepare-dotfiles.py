@@ -51,7 +51,10 @@ def unfold(link):
 # Several groups can share a parent. For example, Stow may have linked all
 # of ~/.config to ghostty/.config before mise added its own config fragment.
 sources = defaultdict(set)
+directory_links = set()
 for target, source in managed_links():
+    if source.is_dir():
+        directory_links.add(target)
     for _ in target.relative_to(home).parts:
         sources[target].add(source)
         target, source = target.parent, source.parent
@@ -61,6 +64,7 @@ for target, candidates in sources.items():
         sys.exit(f"Refusing to replace unrelated link {target} -> {os.readlink(target)}")
 
 # Unfold parents first. Doing so can create links to nested directories.
-for directory in sorted(sources):
+# A target whose source is a directory is meant to stay a link.
+for directory in sorted(sources.keys() - directory_links):
     if directory.is_symlink() and directory.is_dir():
         unfold(directory)

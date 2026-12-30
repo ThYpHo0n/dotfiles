@@ -83,6 +83,8 @@ codex_defaults="$HOME/.agents/skills/council-defaults"
 [[ ! -e "$claude_defaults" && ! -e "$codex_defaults" ]]
 echo 'env = ["work"]' > "$HOME/.config/mise/miserc.local.toml"
 setup
+# Again: the migration hook must not expand a directory link mise manages.
+setup
 [[ -L "$claude_defaults" && "$claude_defaults" -ef work/council-defaults/SKILL.md ]]
 [[ -L "$codex_defaults" && "$codex_defaults" -ef work/council-defaults ]]
 
