@@ -27,6 +27,8 @@ ln -s dotfiles/claude/.claude "$HOME/.claude"
 mkdir -p "$HOME/.pi" "$HOME/.codex" "$HOME/.ssh"
 ln -s ../dotfiles/pi/.pi/agent "$HOME/.pi/agent"
 echo local > "$HOME/.claude/hooks/local"
+mkdir "$HOME/.claude/rules"
+echo local > "$HOME/.claude/rules/local.md"
 echo '{"theme":"personal"}' > "$HOME/.pi/agent/settings.json"
 echo token > "$HOME/.codex/auth.json"
 echo ignored > codex/.codex/ignored
@@ -83,8 +85,11 @@ codex_defaults="$HOME/.agents/skills/council-defaults"
 [[ ! -e "$claude_defaults" && ! -e "$codex_defaults" ]]
 echo 'env = ["work"]' > "$HOME/.config/mise/miserc.local.toml"
 setup
+# Again: the migration hook must not expand a directory link mise manages.
+setup
 [[ -L "$claude_defaults" && "$claude_defaults" -ef work/council-defaults/SKILL.md ]]
 [[ -L "$codex_defaults" && "$codex_defaults" -ef work/council-defaults ]]
+[[ "$(cat "$HOME/.claude/rules/local.md")" == local ]]
 
 # A conflicting file or link belongs to the user.
 rm "$HOME/.zshrc"

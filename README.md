@@ -55,7 +55,8 @@ Back up and reconcile conflicting files or links to other checkouts before retry
 On an already provisioned machine, `mise setup --only dotfiles` applies
 the links, local defaults and Git hook without installing packages or npm
 dependencies. This assumes Python 3 and Oh My Zsh are already installed.
-Use the same `-E workstation` flag on a Linux desktop.
+Use the same `-E workstation` flag on a Linux desktop, unless it is
+[marked as a work machine](#skill-defaults-on-work-machines).
 Run `mise dot status --missing` to check for drift. `mise dot unapply --group ghostty` removes
 the Ghostty links if you stop using that profile.
 
@@ -217,8 +218,16 @@ neither link and keep the skills' own defaults.
 To change a model, edit that file and push. The links point into the checkout,
 so a `git pull` on each machine is enough. To override another skill, add
 `work/<skill>-defaults/SKILL.md` and its two links in [`mise.work.toml`](mise.work.toml),
-then run `mise setup`. Keep that name: Codex drops skill descriptions when many
-skills are installed, so the name is what makes it open the file.
+then run `mise setup`. Keep that name: Codex may list skills by name only, so the
+name is what prompts it to open the file. That is a strong hint, not a guarantee;
+Claude Code always loads the file.
+
+When a machine stops being a work machine, remove the links before the mark.
+Setup leaves them in place otherwise, and you would have to delete them by hand:
+
+```bash
+mise dot unapply ~/.claude/rules/council-defaults.md ~/.agents/skills/council-defaults
+```
 
 ### Claude machine-specific overrides
 
