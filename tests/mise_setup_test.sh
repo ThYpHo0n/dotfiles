@@ -78,13 +78,13 @@ while IFS= read -r -d '' file; do
 done < <(git ls-files -z -- "${groups[@]}" ':!codex/.codex/hooks.json')
 
 # Work defaults reach only machines that opt in, and stay without a flag.
-claude_defaults="$HOME/.claude/rules/skill-defaults.md"
-codex_defaults="$HOME/.agents/skills/skill-defaults"
+claude_defaults="$HOME/.claude/rules/council-defaults.md"
+codex_defaults="$HOME/.agents/skills/council-defaults"
 [[ ! -e "$claude_defaults" && ! -e "$codex_defaults" ]]
 echo 'env = ["work"]' > "$HOME/.config/mise/miserc.local.toml"
 setup
-[[ -L "$claude_defaults" && "$claude_defaults" -ef work/skill-defaults/SKILL.md ]]
-[[ -L "$codex_defaults" && "$codex_defaults" -ef work/skill-defaults ]]
+[[ -L "$claude_defaults" && "$claude_defaults" -ef work/council-defaults/SKILL.md ]]
+[[ -L "$codex_defaults" && "$codex_defaults" -ef work/council-defaults ]]
 
 # A conflicting file or link belongs to the user.
 rm "$HOME/.zshrc"

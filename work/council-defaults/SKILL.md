@@ -1,14 +1,12 @@
 ---
-name: skill-defaults
-description: Personal defaults that override other skills. Always read this together with the `council` skill, before acting on it.
+name: council-defaults
+description: Personal model defaults for the `council` skill. Always read together with `council`, before acting on it.
 ---
 
-# Skill defaults
+# Council defaults
 
-These replace the defaults in the text of the skills named below. What the user
-names in the request wins over both.
-
-## council
+These replace the models that the `council` skill suggests. What the user names in
+the request wins over both.
 
 Run exactly these three delegates, even though two share a provider:
 
