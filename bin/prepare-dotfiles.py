@@ -60,7 +60,9 @@ for target, source in managed_links():
         target, source = target.parent, source.parent
 
 for target, candidates in sources.items():
-    if target.is_symlink() and target.resolve() not in candidates:
+    # An earlier unfold may have staged this link, to local files next to ours.
+    staged = {parent / target.name for parent in sources.get(target.parent, ())}
+    if target.is_symlink() and target.resolve() not in candidates | staged:
         sys.exit(f"Refusing to replace unrelated link {target} -> {os.readlink(target)}")
 
 # Unfold parents first. Doing so can create links to nested directories.

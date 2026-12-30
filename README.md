@@ -223,7 +223,7 @@ name is what prompts it to open the file. That is a strong hint, not a guarantee
 Claude Code always loads the file.
 
 When a machine stops being a work machine, remove the links before the mark.
-Setup leaves them in place otherwise:
+Setup leaves them in place otherwise, and you would have to delete them by hand:
 
 ```bash
 mise dot unapply ~/.claude/rules/council-defaults.md ~/.agents/skills/council-defaults
